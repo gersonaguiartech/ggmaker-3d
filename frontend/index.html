@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GGMaker 3D | Precificação & Orçamentos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="gg-badge">GG</div>
+      <div>
+        <h1>GGMaker <span>3D</span></h1>
+        <p>Precificação Comercial & Orçamentos • Bambu Lab A1 & Orca Slicer</p>
+      </div>
+    </div>
+    <div class="status-pill" id="api-status">
+      <span class="pulse"></span> Conectando à API Java...
+    </div>
+  </header>
+
+  <main class="bento-grid">
+    <section class="card">
+      <div class="card-header">
+        <h2>1. Parâmetros do Orca Slicer</h2>
+        <span class="tag">Fatiamento</span>
+      </div>
+
+      <div class="presets">
+        <button type="button" class="preset-btn active" data-mat="PLA Técnico" data-preco="115" data-perda="5">PLA</button>
+        <button type="button" class="preset-btn" data-mat="PETG Resistente" data-preco="130" data-perda="7">PETG</button>
+        <button type="button" class="preset-btn" data-mat="TPU Flexível" data-preco="165" data-perda="8">TPU</button>
+        <button type="button" class="preset-btn" data-mat="PLA Multicor (AMS)" data-preco="120" data-perda="15">AMS +15%</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field full">
+          <label>Identificação da Peça / Projeto</label>
+          <input type="text" id="peca" value="Jogo Piloto - Enclosure + Pinos" />
+        </div>
+        <div class="field">
+          <label>Cliente</label>
+          <input type="text" id="cliente" value="Cliente Comercial" />
+        </div>
+        <div class="field">
+          <label>Material</label>
+          <input type="text" id="material" value="PLA Técnico" />
+        </div>
+
+        <div class="field">
+          <label>Peso Total (g)</label>
+          <input type="number" id="pesoGramas" value="190" min="1" step="0.1" />
+        </div>
+        <div class="field">
+          <label>Preço Filamento (R$/kg)</label>
+          <input type="number" id="precoKg" value="115" min="1" step="1" />
+        </div>
+
+        <div class="field">
+          <label>Tempo Impressão (Horas)</label>
+          <input type="number" id="horas" value="12" min="0" />
+        </div>
+        <div class="field">
+          <label>Tempo Impressão (Minutos)</label>
+          <input type="number" id="minutos" value="0" min="0" max="59" />
+        </div>
+
+        <div class="field">
+          <label>Perda / Purga (%)</label>
+          <input type="number" id="perdaPercent" value="5" min="0" max="100" />
+        </div>
+        <div class="field">
+          <label>Pós-processamento (min)</label>
+          <input type="number" id="tempoPosMinutos" value="20" min="0" />
+        </div>
+
+        <div class="field">
+          <label>Complexidade / Risco</label>
+          <select id="riscoPercent">
+            <option value="5">Simples (5% margem falha)</option>
+            <option value="10" selected>Média / Com Suportes (10%)</option>
+            <option value="15">Alta / 100% Infill Técnico (15%)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Multiplicador (Markup)</label>
+          <input type="number" id="fatorMarkup" value="3.5" min="1.2" step="0.1" />
+        </div>
+
+        <div class="field full">
+          <label>Quantidade de Unidades (Desconto Automático em Lote)</label>
+          <div class="qty-row">
+            <input type="number" id="quantidade" value="1" min="1" />
+            <span class="qty-hint" id="desconto-badge">Jogo Piloto (0% desc.)</span>
+          </div>
+        </div>
+      </div>
+
+      <details class="advanced-box">
+        <summary>Configurações de Máquina (Bambu Lab A1 Combo)</summary>
+        <div class="form-grid" style="margin-top: 0.8rem;">
+          <div class="field">
+            <label>Potência Média (kW)</label>
+            <input type="number" id="potenciaKw" value="0.12" step="0.01" />
+          </div>
+          <div class="field">
+            <label>Tarifa Energia (R$/kWh)</label>
+            <input type="number" id="tarifaKwh" value="0.95" step="0.01" />
+          </div>
+          <div class="field">
+            <label>Valor Impressora (R$)</label>
+            <input type="number" id="valorImpressora" value="3200" step="50" />
+          </div>
+          <div class="field">
+            <label>Vida Útil (Horas)</label>
+            <input type="number" id="vidaUtilHoras" value="3000" step="100" />
+          </div>
+          <div class="field full">
+            <label>Valor Hora Técnica (R$/h)</label>
+            <input type="number" id="valorHoraTecnica" value="35" step="1" />
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="card result-card">
+      <div class="card-header">
+        <h2>2. Análise de Custos & Margem</h2>
+        <span class="tag accent">Tempo Real</span>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi-box">
+          <span>Custo Base Produção</span>
+          <strong class="mono" id="kpi-custo">R$ 0,00</strong>
+        </div>
+        <div class="kpi-box highlight">
+          <span>Preço Final de Venda</span>
+          <strong class="mono" id="kpi-preco">R$ 0,00</strong>
+        </div>
+        <div class="kpi-box success">
+          <span>Lucro Líquido Estimado</span>
+          <strong class="mono" id="kpi-lucro">R$ 0,00</strong>
+        </div>
+      </div>
+
+      <div class="chart-wrapper">
+        <canvas id="costChart"></canvas>
+      </div>
+
+      <div class="breakdown-list" id="breakdown-list"></div>
+
+      <div class="action-buttons">
+        <button type="button" id="btn-salvar" class="btn-primary">Salvar Orçamento no Histórico</button>
+        <button type="button" id="btn-pdf" class="btn-secondary">Imprimir / PDF</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>3. Proposta Comercial</h2>
+        <button type="button" id="btn-copiar" class="btn-mini">Copiar Texto</button>
+      </div>
+      <textarea id="proposta-texto" rows="10" readonly></textarea>
+
+      <div class="card-header" style="margin-top: 1.5rem;">
+        <h2>Histórico Salvo (Backend Java)</h2>
+        <span class="tag" id="hist-count">0</span>
+      </div>
+      <div class="history-list" id="history-list"></div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
